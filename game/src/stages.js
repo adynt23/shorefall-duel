@@ -54,6 +54,14 @@ function drawBasaltStage(ctx, stage, cameraX, clock) {
   ctx.beginPath();
   ctx.arc(1050 - cameraX * 0.05, 110, 44, 0, Math.PI * 2);
   ctx.fill();
+  drawClouds(ctx, cameraX, clock);
+  // sea band on the horizon so columns read as shore rock, not towers
+  ctx.fillStyle = 'rgba(46,196,182,0.35)';
+  ctx.fillRect(0, 408, VIEW.width, 26);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let x = -((cameraX * 0.2) % 90); x < VIEW.width; x += 90) {
+    ctx.fillRect(x, 416 + 4 * Math.sin(clock * 0.05 + x * 0.05), 34, 3);
+  }
   // far headland
   ctx.fillStyle = p.far;
   ctx.beginPath();
@@ -73,7 +81,22 @@ function drawBasaltStage(ctx, stage, cameraX, clock) {
     const h = 120 + rng.nextInt(0, 150);
     const w = 26 + rng.nextInt(0, 22);
     ctx.fillRect(baseX, VIEW.groundY - h, w, h);
-    ctx.fillRect(baseX + 4, VIEW.groundY - h - 8, w - 8, 10);
+    // angled broken cap + strata lines break the skyline read
+    ctx.beginPath();
+    ctx.moveTo(baseX, VIEW.groundY - h);
+    ctx.lineTo(baseX + w * 0.45, VIEW.groundY - h - 12 - rng.nextInt(0, 10));
+    ctx.lineTo(baseX + w, VIEW.groundY - h - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    for (let sy = VIEW.groundY - h + 22; sy < VIEW.groundY - 14; sy += 26) {
+      ctx.beginPath();
+      ctx.moveTo(baseX + 3, sy);
+      ctx.lineTo(baseX + w - 3, sy + 3);
+      ctx.stroke();
+    }
+    ctx.fillStyle = p.mid;
   }
   // near steps
   ctx.fillStyle = p.near;
@@ -82,6 +105,7 @@ function drawBasaltStage(ctx, stage, cameraX, clock) {
     ctx.fillRect(-40 + step * 18 - cameraX * 0.7, y, VIEW.width + 80, 10);
   }
   drawGround(ctx, stage, cameraX, clock, true);
+  drawTideRocks(ctx, cameraX, clock);
   drawGulls(ctx, clock);
 }
 
@@ -173,6 +197,16 @@ function drawLanternStage(ctx, stage, cameraX, clock) {
     ctx.fillRect(x + 14, VIEW.groundY - 92, 162, 12);
   }
   drawGround(ctx, stage, cameraX, clock, false);
+  // foreground market crates + barrels at the edges for depth
+  ctx.fillStyle = '#0d0a14';
+  for (const cx of [36 - cameraX * 1.05, VIEW.width - 110 - cameraX * 1.05]) {
+    ctx.fillRect(cx, VIEW.groundY - 44, 64, 44);
+    ctx.fillRect(cx + 10, VIEW.groundY - 78, 46, 36);
+    ctx.fillStyle = 'rgba(255,180,84,0.35)';
+    ctx.fillRect(cx, VIEW.groundY - 44, 64, 4);
+    ctx.fillRect(cx + 10, VIEW.groundY - 78, 46, 4);
+    ctx.fillStyle = '#0d0a14';
+  }
   drawLanternStrings(ctx, cameraX, clock);
 }
 
@@ -209,6 +243,40 @@ function drawLanternStrings(ctx, cameraX, clock) {
       ctx.fillStyle = '#101820';
       ctx.fillRect(x - 3, y - 15, 6, 4);
     }
+  }
+}
+
+function drawClouds(ctx, cameraX, clock) {
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 7; i++) {
+    const x = ((i * 230 + 60 - cameraX * 0.12 + clock * 0.12) % (VIEW.width + 260) + VIEW.width + 260) % (VIEW.width + 260) - 130;
+    const y = 62 + (i % 3) * 52 + 5 * Math.sin(clock * 0.02 + i);
+    const s = 0.8 + (i % 3) * 0.25;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 58 * s, 17 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 36 * s, y + 4, 42 * s, 13 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 38 * s, y + 5, 38 * s, 12 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawTideRocks(ctx, cameraX, clock) {
+  const rng = makeRng(31337);
+  ctx.fillStyle = '#141e26';
+  for (let i = 0; i < 9; i++) {
+    const x = ((i * 165 + rng.nextInt(-20, 20) - cameraX * 1.05) % (VIEW.width + 160) + VIEW.width + 160) % (VIEW.width + 160) - 80;
+    const w = 52 + rng.nextInt(0, 46);
+    const h = 16 + rng.nextInt(0, 16);
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, VIEW.groundY + 6);
+    ctx.lineTo(x - w * 0.18, VIEW.groundY - h);
+    ctx.lineTo(x + w * 0.28, VIEW.groundY - h - 6);
+    ctx.lineTo(x + w / 2, VIEW.groundY + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(46,196,182,0.5)';
+    ctx.fillRect(x - w / 2, VIEW.groundY + 2 + Math.sin(clock * 0.06 + i) * 1.5, w, 3);
+    ctx.fillStyle = '#141e26';
   }
 }
 

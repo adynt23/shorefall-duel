@@ -49,7 +49,7 @@ const game = {
   hitStop: 0,
   demo: params.demo,
   demoDrivers: null,
-  select: { p1: 0, p2: 1, stage: 0, mode: 'ai', focusSide: 0 },
+  select: { p1: 0, p2: 1, stage: 0, mode: 'ai', aiLevel: 'rival', focusSide: 0 },
   match: null,
   shotFrozen: false,
   shotName: '',
@@ -60,7 +60,7 @@ function announce(text) {
   if (statusEl) statusEl.textContent = text;
 }
 
-function startMatch(p1Id, p2Id, stageId, mode) {
+function startMatch(p1Id, p2Id, stageId, mode, aiLevel = 'rival') {
   const p1 = createFighter(fighterById(p1Id), 0, 380);
   const p2 = createFighter(fighterById(p2Id), 1, 900);
   game.match = {
@@ -74,7 +74,7 @@ function startMatch(p1Id, p2Id, stageId, mode) {
     projectiles: [],
     roundWinnerSide: null,
     matchWinner: null,
-    ai: mode === 'ai' ? createAi('rival', rng.fork('cpu')) : null,
+    ai: mode === 'ai' ? createAi(aiLevel, rng.fork('cpu')) : null,
     cameraX: 0,
   };
   particles.clear();
@@ -255,6 +255,11 @@ function stepSelect() {
     s.mode = s.mode === 'ai' ? 'versus' : 'ai';
     audio.uiMove();
   }
+  if (input.anyPressed(['KeyC'])) {
+    const levels = ['casual', 'rival', 'ace'];
+    s.aiLevel = levels[(levels.indexOf(s.aiLevel ?? 'rival') + 1) % levels.length];
+    audio.uiMove();
+  }
   if (input.menuPressed('back')) {
     input.menuConsume('back');
     game.screen = 'title';
@@ -265,7 +270,7 @@ function stepSelect() {
     input.menuConsume('confirm');
     audio.resume();
     audio.uiConfirm();
-    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode);
+    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode, s.aiLevel);
   }
 }
 
@@ -294,7 +299,7 @@ function stepMatchEnd() {
   if (input.menuPressed('confirm')) {
     input.menuConsume('confirm');
     const s = game.select;
-    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode);
+    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode, s.aiLevel);
   } else if (input.menuPressed('back')) {
     input.menuConsume('back');
     game.screen = 'select';
@@ -340,7 +345,7 @@ function render() {
     drawStage(ctx, m.stage, m.cameraX, game.clock);
     for (const proj of m.projectiles) drawProjectile(ctx, proj, game.clock);
     const order = m.fighters[0].y <= m.fighters[1].y ? [0, 1] : [1, 0];
-    for (const i of order) drawFighter(ctx, m.fighters[i], game.clock);
+    for (const i of order) drawFighter(ctx, m.fighters[i], game.clock, m.fighters[1 - i]);
     particles.draw(ctx);
     if (game.screen === 'fight' || game.screen === 'matchEnd') drawHud(ctx, m);
     if (m.phase === 'intro' && game.screen === 'fight') {
@@ -383,7 +388,11 @@ function setupShot(name) {
   game.match.phaseTick = 0;
   // Stage the fighters at fighting distance so scripted attacks connect
   // inside their declared ranges instead of whiffing across the stage.
-  if (name !== 'special') {
+  if (name === 'cover') {
+    // Striking distance: both heavies reach, torsos stay distinct.
+    game.match.fighters[0].x = 588;
+    game.match.fighters[1].x = 692;
+  } else if (name !== 'special') {
     game.match.fighters[0].x = 500;
     game.match.fighters[1].x = 760;
   }
@@ -442,10 +451,10 @@ canvas.addEventListener('pointerdown', () => {
     game.screen = 'select';
   } else if (game.screen === 'select') {
     const s = game.select;
-    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode);
+    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode, s.aiLevel);
   } else if (game.screen === 'matchEnd') {
     const s = game.select;
-    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode);
+    startMatch(FIGHTERS[s.p1].id, FIGHTERS[s.p2].id, STAGES[s.stage].id, s.mode, s.aiLevel);
   }
 });
 

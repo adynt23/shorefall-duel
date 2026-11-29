@@ -31,25 +31,18 @@ export function isShotName(name) {
 export function shotScript(shot) {
   switch (shot) {
     case 'cover':
+      // Fighters start at striking distance (see setupShot). Oskar's light
+      // trades first, then Mira's heavy connects and we freeze mid-active
+      // with the hit spark fresh and torsos still distinct.
       return {
         p1: [
-          [0, 14, ['right'], null],
-          [14, 15, [], 'heavyPressed'],
-          [52, 78, ['right'], null],
-          [78, 79, [], 'lightPressed'],
-          [96, 120, ['right'], null],
-          [120, 121, [], 'heavyPressed'],
+          [30, 31, [], 'heavyPressed'],
         ],
         p2: [
-          [0, 12, ['left'], null],
-          [12, 13, [], 'lightPressed'],
-          [40, 52, ['crouch'], null],
-          [56, 57, [], 'lightPressed'],
-          [84, 85, [], 'lightPressed'],
-          [104, 126, ['crouch'], null],
+          [2, 3, [], 'lightPressed'],
         ],
-        ticks: 133,
-        freezeAt: 133,
+        ticks: 48,
+        freezeAt: 48,
       };
     case 'midfight':
       return {
@@ -67,8 +60,8 @@ export function shotScript(shot) {
           [52, 80, ['crouch'], null],
           [96, 97, [], 'heavyPressed'],
         ],
-        ticks: 116,
-        freezeAt: 116,
+        ticks: 126,
+        freezeAt: 126,
       };
     case 'special':
       return {

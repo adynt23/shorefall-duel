@@ -1,1 +1,1 @@
-[{"name":"1-cover.png","query":"?shot=cover&seed=7"},{"name":"2-midfight.png","query":"?shot=midfight&seed=7"},{"name":"3-special.png","query":"?shot=special&seed=7&stage=lantern"},{"name":"4-winner.png","query":"?shot=winner&seed=7"}]
+[{"name":"1-cover.png","query":"?shot=cover&seed=7&stage=lantern"},{"name":"2-midfight.png","query":"?shot=midfight&seed=7"},{"name":"3-special.png","query":"?shot=special&seed=7&stage=lantern"},{"name":"4-winner.png","query":"?shot=winner&seed=7"}]

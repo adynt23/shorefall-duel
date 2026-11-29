@@ -27,7 +27,7 @@ function roundRect(ctx, x, y, w, h, r, color) {
 
 export function drawShadow(ctx, fighter) {
   const heightAbove = clamp((VIEW.groundY - fighter.y) / 260, 0, 1);
-  const w = 62 * (1 - heightAbove * 0.45) * fighter.def.widthScale;
+  const w = 82 * (1 - heightAbove * 0.45) * fighter.def.widthScale;
   ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.beginPath();
   ctx.ellipse(fighter.x, VIEW.groundY + 8, w, 9, 0, 0, Math.PI * 2);
@@ -99,10 +99,10 @@ function poseFor(fighter, clock) {
   return pose;
 }
 
-export function drawFighter(ctx, fighter, clock) {
+export function drawFighter(ctx, fighter, clock, foe = null) {
   const look = fighter.def.look;
-  const s = fighter.def.heightScale;
-  const w = fighter.def.widthScale;
+  const s = fighter.def.heightScale * 1.32;
+  const w = fighter.def.widthScale * 1.32;
   const pose = poseFor(fighter, clock);
   const f = fighter.facing;
   const baseY = fighter.y;
@@ -141,6 +141,9 @@ export function drawFighter(ctx, fighter, clock) {
   ctx.lineTo(fighter.x - 19 * w, hipY + 16);
   ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = '#101820';
+  ctx.lineWidth = 3;
+  ctx.stroke();
   ctx.fillStyle = flash ? '#ffe9a8' : look.coatDark;
   ctx.fillRect(fighter.x - 20 * w + pose.lean * 0.5, hipY + 8, 40 * w, 9);
   // scarf tail
@@ -180,6 +183,9 @@ export function drawFighter(ctx, fighter, clock) {
   ctx.beginPath();
   ctx.arc(fighter.x + pose.lean, headY, 17 * s, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = '#101820';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
   drawHair(ctx, fighter, pose, headY, s);
   // eye
   ctx.fillStyle = '#101820';
@@ -199,19 +205,26 @@ export function drawFighter(ctx, fighter, clock) {
 
   ctx.restore();
 
-  // name tag under the fighter while a move is fresh
-  if (clock - fighter.lastMoveTick < 75 && fighter.lastMoveName) {
+  // Single fresh-move caption above the head: only the most recent mover
+  // shows one, so two fighters at striking distance never collide at feet.
+  const isFreshest = !foe || fighter.lastMoveTick >= foe.lastMoveTick;
+  if (isFreshest && fighter.move !== null && clock - fighter.lastMoveTick < 75 && fighter.lastMoveName) {
     ctx.save();
-    ctx.font = '700 13px "Trebuchet MS", sans-serif';
+    ctx.font = '700 16px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
     const label = `${fighter.lastMoveName} - RNG ${fighter.lastMoveRange}`;
-    const tw = ctx.measureText(label).width + 16;
-    ctx.fillStyle = 'rgba(16,24,32,0.78)';
+    const tw = ctx.measureText(label).width + 24;
+    const cx = clamp(fighter.x, tw / 2 + 8, VIEW.width - tw / 2 - 8);
+    const cy = Math.max(118, headY - 104);
+    ctx.fillStyle = 'rgba(16,24,32,0.88)';
     ctx.beginPath();
-    ctx.roundRect(fighter.x - tw / 2, fighter.y + 16, tw, 22, 6);
+    ctx.roundRect(cx - tw / 2, cy, tw, 28, 8);
     ctx.fill();
+    ctx.strokeStyle = '#ffb454';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     ctx.fillStyle = '#f4ead8';
-    ctx.fillText(label, fighter.x, fighter.y + 31);
+    ctx.fillText(label, cx, cy + 20);
     ctx.restore();
   }
 }

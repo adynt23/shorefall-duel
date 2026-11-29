@@ -41,14 +41,22 @@ export function drawHud(ctx, match) {
 
   ctx.font = FONTS.hud;
   ctx.fillStyle = COLORS.paper;
-  ctx.strokeStyle = 'rgba(16,24,32,0.8)';
-  ctx.lineWidth = 4;
-  ctx.textAlign = 'left';
-  ctx.strokeText(a.def.name, 40, y + 58);
-  ctx.fillText(a.def.name, 40, y + 58);
-  ctx.textAlign = 'right';
-  ctx.strokeText(b.def.name, VIEW.width - 40, y + 58);
-  ctx.fillText(b.def.name, VIEW.width - 40, y + 58);
+  const namePill = (name, anchorX, align) => {
+    const tw = ctx.measureText(name).width + 24;
+    const px = align === 'left' ? anchorX - 6 : anchorX - tw + 6;
+    ctx.fillStyle = 'rgba(16,24,32,0.88)';
+    ctx.beginPath();
+    ctx.roundRect(px, y + 34, tw, 30, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(244,234,216,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = COLORS.paper;
+    ctx.textAlign = align;
+    ctx.fillText(name, anchorX + (align === 'left' ? 6 : -6), y + 57);
+  };
+  namePill(a.def.name, 40, 'left');
+  namePill(b.def.name, VIEW.width - 40, 'right');
 
   // timer
   const seconds = Math.max(0, Math.ceil(match.timeLeftTicks / 60));
@@ -60,9 +68,15 @@ export function drawHud(ctx, match) {
   ctx.font = '700 44px "Trebuchet MS", sans-serif';
   ctx.fillStyle = seconds <= 10 ? COLORS.danger : COLORS.paper;
   ctx.fillText(String(seconds), VIEW.width / 2, 62);
-  ctx.font = FONTS.tiny;
+  ctx.font = '700 16px "Trebuchet MS", sans-serif';
+  const roundLabel = `ROUND ${match.round}`;
+  const roundW = ctx.measureText(roundLabel).width + 24;
+  ctx.fillStyle = 'rgba(16,24,32,0.88)';
+  ctx.beginPath();
+  ctx.roundRect(VIEW.width / 2 - roundW / 2, 80, roundW, 26, 8);
+  ctx.fill();
   ctx.fillStyle = COLORS.paper;
-  ctx.fillText(`ROUND ${match.round}`, VIEW.width / 2, 92);
+  ctx.fillText(roundLabel, VIEW.width / 2, 99);
 
   drawPips(ctx, a, 44, y + 84, false);
   drawPips(ctx, b, VIEW.width - 44, y + 84, true);
@@ -70,6 +84,16 @@ export function drawHud(ctx, match) {
   drawMeter(ctx, b, VIEW.width - 36 - 330, VIEW.height - 44, true);
   drawCooldown(ctx, a, 36, VIEW.height - 66, false);
   drawCooldown(ctx, b, VIEW.width - 36 - 330, VIEW.height - 66, true);
+  ctx.font = FONTS.tiny;
+  ctx.textAlign = 'center';
+  const strip = 'P1 WASD+F/G/H  ·  P2 Arrows+K/L/;  ·  S/Down block  ·  Esc pause';
+  const stripW = ctx.measureText(strip).width + 24;
+  ctx.fillStyle = 'rgba(16,24,32,0.78)';
+  ctx.beginPath();
+  ctx.roundRect(VIEW.width / 2 - stripW / 2, VIEW.height - 34, stripW, 22, 7);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(244,234,216,0.92)';
+  ctx.fillText(strip, VIEW.width / 2, VIEW.height - 19);
 }
 
 function drawPips(ctx, fighter, x, y, flip) {
@@ -215,6 +239,11 @@ export function drawSelectScreen(ctx, select, fighters, stages) {
     ctx.fillText(`${select.stage === i ? '>' : ' '} ${stage.name}`, VIEW.width - 70, 626 + i * 22);
   });
   ctx.fillText(`MODE: ${select.mode === 'ai' ? 'VS CPU' : '2 PLAYERS'} (M)`, VIEW.width - 70, 676);
+  if (select.mode === 'ai') {
+    ctx.fillStyle = COLORS.accent;
+    ctx.fillText(`CPU LEVEL: ${(select.aiLevel ?? 'rival').toUpperCase()} (C)`, VIEW.width - 70, 698);
+    ctx.fillStyle = COLORS.paper;
+  }
   ctx.textAlign = 'center';
   ctx.font = FONTS.small;
   ctx.fillStyle = 'rgba(244,234,216,0.8)';
